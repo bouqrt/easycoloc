@@ -1,59 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# easycoloc
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Une application de [Bouchra El Qartit](https://github.com/bouqrt) pour répartir les dépenses d’un foyer, comprendre les soldes et confirmer les remboursements sans tableur.
 
-## About Laravel
+![Budget mensuel](docs/screenshots/budget-1440.png)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Essai sans inscription
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Lancer `docker compose up --build demo`, ouvrir [la démo locale](http://localhost:8093) et choisir **Découvrir la démo**. Le foyer fictif Maison Jasmin comprend quatre membres et 21 dépenses sur trois mois. Les modifications sont bloquées côté serveur. L’adresse publique reste à vérifier.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+[Vue mobile](docs/screenshots/budget-375.png) · [Historique](docs/screenshots/historique-1440.png) · [Ajout dans une base de test](docs/screenshots/ajout-1440.png)
 
-## Learning Laravel
+## Fonctionnement
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Le propriétaire crée le foyer et partage manuellement un lien destiné à une adresse précise. Il expire après sept jours.
+- Chaque dépense indique le payeur, la catégorie, la date et le montant en dirhams. Les parts sont enregistrées en centimes selon les membres présents à la saisie.
+- Les totaux mensuels décrivent la consommation. Les soldes cumulent toutes les périodes.
+- Le créancier confirme le paiement reçu hors application. easycoloc ne transfère aucun fonds.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Laravel 12, PHP 8.4+, Blade, CSS, Vite, Pest, SQLite ou PostgreSQL. Les contrôleurs filtrent les ressources par appartenance. Le service Ledger calcule les parts, les soldes et les suggestions.
 
-## Laravel Sponsors
+```mermaid
+erDiagram
+ USERS ||--o{ COLOCATION_USER : participe
+ COLOCATIONS ||--o{ COLOCATION_USER : contient
+ COLOCATIONS ||--o{ INVITATIONS : genere
+ COLOCATIONS ||--o{ EXPENSES : comptabilise
+ CATEGORIES ||--o{ EXPENSES : classe
+ EXPENSES ||--o{ EXPENSE_SHARES : repartit
+ USERS ||--o{ EXPENSE_SHARES : doit
+ COLOCATIONS ||--o{ REPAYMENTS : enregistre
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Installation avec écriture
 
-### Premium Partners
+Utiliser PHP 8.4 avec PDO SQLite, Composer 2 et Node 22. Dans un terminal POSIX préparer le projet.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+```
 
-## Contributing
+Définir `DB_CONNECTION=sqlite`, retirer la ligne `DB_DATABASE` pour utiliser le fichier par défaut et conserver `EASY_DEMO=false`. Pour une base existante, sauvegarder les tables, contrôler les adhésions en double et vérifier les dates des anciennes dépenses avant la migration. Les parts historiques sont estimées à partir des adhésions disponibles à la date de saisie.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sh
+php artisan migrate
+npm ci
+npm run build
+php vendor/bin/pest
+composer audit
+npm audit
+php artisan serve
+```
 
-## Code of Conduct
+Créer un compte puis une colocation. Pour la démo autonome, utiliser une autre installation avec `EASY_DEMO=true`, `DB_CONNECTION=demo`, sessions et cache sur fichier, créer database/demo.sqlite, migrer puis lancer `php artisan db:seed --class=DemoSeeder`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Déploiement
 
-## Security Vulnerabilities
+Importer le Blueprint render.yaml de la branche de modernisation sur Render en vérifiant le plan gratuit. SQLite est recréée à chaque remplacement du conteneur. Le point de contrôle est /up.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Pour le profil persistant, fournir dans .env une clé stable, un mot de passe PostgreSQL unique, une URL HTTPS et les variables SMTP. Lancer `docker compose --profile persistent up --build app` puis placer le port local 8094 derrière un proxy HTTPS avec cookies sécurisés. Sauvegarder le volume PostgreSQL. Ne pas versionner les secrets.
 
-## License
+## Limites
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Le partage est égal. Une dépense antidatée utilise les membres actuels. Le foyer ne gère pas encore les départs, les quotes-parts personnalisées ni le rapprochement bancaire. Les suggestions soldent les comptes sans garantie de nombre minimal de virements.
+
+[Préparation à l’entretien](docs/INTERVIEW_GUIDE.md)
