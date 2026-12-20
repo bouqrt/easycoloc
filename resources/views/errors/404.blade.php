@@ -1,0 +1,1 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable</title><link href="/maison.css" rel="stylesheet"><main><small>easycoloc · 404</small><h1>Page introuvable</h1><a href="/">Revenir à l’accueil</a></main></html>

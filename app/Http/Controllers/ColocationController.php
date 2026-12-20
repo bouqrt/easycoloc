@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Colocation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ColocationController extends Controller
 {
@@ -14,21 +15,15 @@ class ColocationController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $name = $request->validate(['name' => 'required|string|max:255'])['name'];
+        $home = DB::transaction(function () use ($name, $request) {
+            $id = $request->user()->id;
+            $home = Colocation::create(['name' => $name, 'owner_id' => $id, 'status' => 'active']);
+            $home->members()->attach($id, ['role' => 'owner']);
 
-        $colocation = Colocation::create([
-            'name' => $request->name,
-            'owner_id' => auth()->id(),
-            'status' => 'active',
-        ]);
+            return $home;
+        });
 
-        // 🔥 ربط owner بالـ pivot table
-        $colocation->users()->attach(auth()->id(), [
-            'role' => 'owner'
-        ]);
-
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard', ['home' => $home->id]);
     }
 }
