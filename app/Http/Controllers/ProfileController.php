@@ -48,6 +48,9 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->colocations()->exists()) {
+            return back()->withErrors(['password' => 'Un compte associé à une colocation ne peut pas être supprimé.']);
+        }
         Auth::logout();
 
         $user->delete();
