@@ -1,0 +1,1 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Accès refusé</title><link href="/maison.css" rel="stylesheet"><main><small>easycoloc · 403</small><h1>Accès refusé</h1><a href="/">Revenir à l’accueil</a></main></html>

@@ -1,0 +1,1 @@
+<div class="row"><div><b>{{ $expense->title }}</b><p>{{ $expense->user->name }} · {{ $expense->category->name }} · {{ $expense->date }}</p></div><b>{{ \App\Services\Ledger::format(\App\Services\Ledger::cents($expense->amount)) }}</b></div>
